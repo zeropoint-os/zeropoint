@@ -22,11 +22,11 @@ jobs:
           sudo apt-get install -y python3-pip
           pip3 install pyyaml --break-system-packages
 
-      - name: Download ZeroPoint Agent v2.0.0
+      - name: Download ZeroPoint Agent v3.0.1
         run: |
-          AGENT_VERSION=2.0.0
+          AGENT_VERSION=3.0.1
           AGENT_WHEEL="zeropoint_agent-${AGENT_VERSION}-py3-none-any.whl"
-          AGENT_SHA256=2f9187d5bf7ac45421603d275a528dec856e8f0730ce9b2a08ab357d078fe85a
+          AGENT_SHA256=94d2fe70ab44fc9ed86adbc7ed6f9396cadac9b74fbdc869af7151e2c124bf66
           AGENT_URL="https://github.com/zeropoint-os/zeropoint-agent/releases/download/v${AGENT_VERSION}/${AGENT_WHEEL}"
           mkdir -p .build/zeropoint-agent
           curl --fail --location --retry 3 --output ".build/zeropoint-agent/${AGENT_WHEEL}" "$AGENT_URL"
@@ -41,6 +41,12 @@ jobs:
         with:
           pifile: images/Amd64-Debian.Pifile
           resolv: host
+
+      - name: Assign per-image root identity
+        run: sudo ./finalize-image.sh images/Amd64-Debian.img
+
+      - name: Check image
+        run: sudo ./tests/check-image.sh images/Amd64-Debian.img
 
       - name: Fix resolv.conf in image
         run: |

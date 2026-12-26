@@ -7,3 +7,4 @@ zeropoint-agent/
 files/etc/systemd/system/zeropoint-*.service
 !files/etc/systemd/system/zeropoint-agent.service
 modules/services/boot-services.Pifile
+__pycache__/

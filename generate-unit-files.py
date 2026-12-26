@@ -154,9 +154,13 @@ WantedBy=multi-user.target
 
                 # Resolve dependencies
                 after_deps, _ = self._resolve_dependencies(service, phase_name)
+                after_deps += service.get('after_units', [])
                 after_str = ""
                 if after_deps:
                     after_str = "After=" + " ".join(after_deps) + "\n"
+                before_units = service.get('before_units', [])
+                if before_units:
+                    after_str += "Before=" + " ".join(before_units) + "\n"
 
                 # Handle conditions
                 conditions_str = ""
@@ -169,11 +173,11 @@ WantedBy=multi-user.target
                     for condition in service['conditions']:
                         # Handle shorthand conditions like "service.marker" or "!service.marker"
                         if condition.startswith('!') and '.' in condition:
-                            # Negated marker: !zeropoint-setup-nvidia-drivers.reboot-required
+                            # Negated marker: !zeropoint-example.some-marker
                             marker = condition[1:]  # Remove !
                             conditions_str += f"ConditionPathExists=!/etc/zeropoint/.{marker}\n"
                         elif '.' in condition and not condition.startswith('Condition'):
-                            # Positive marker: zeropoint-setup-nvidia-drivers.reboot-required  
+                            # Positive marker: zeropoint-example.some-marker
                             conditions_str += f"ConditionPathExists=/etc/zeropoint/.{condition}\n"
                         else:
                             # Raw systemd condition - pass through as-is

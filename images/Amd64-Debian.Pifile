@@ -25,5 +25,6 @@ INCLUDE modules/services/boot-services
 # Phase 6: Python agent
 INCLUDE modules/common/zeropoint-agent
 
-# Phase 7: Cleanup
+# Phase 7: Package policy and cleanup
+INCLUDE modules/common/apt-policy
 INCLUDE modules/common/cleanup

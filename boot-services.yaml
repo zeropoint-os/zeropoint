@@ -1,9 +1,10 @@
-# ZeroPoint first-boot setup services and their execution order.
+# ZeroPoint first-boot bootstrap services and their execution order.
+#
+# Only image bootstrap prerequisites belong here. Storage selection, hardware
+# drivers and firmware are converged by Agent nodes, never by boot services.
 
 phase_order:
   - base
-  - storage
-  - drivers
 
 phases:
   base:
@@ -20,51 +21,11 @@ phases:
         description: ZeroPoint First-Boot Root Filesystem Expansion
         timeout: 300
         order: 20
-
-  storage:
-    description: Storage Setup Services
-    services:
-      - name: setup-storage
-        script: zeropoint-setup-storage.sh
-        description: ZeroPoint First-Boot Storage Setup
-        timeout: 300
-        order: 30
-        after:
-          - base
-
-      - name: configure-apt-storage
-        script: zeropoint-configure-apt-storage.sh
-        description: Configure Apt to use persistent storage
-        timeout: 120
-        order: 40
-        after:
-          - setup-storage
-
-  drivers:
-    description: Hardware Driver Services
-    services:
-      - name: setup-nvidia-drivers
-        script: zeropoint-setup-nvidia-drivers.sh
-        description: ZeroPoint NVIDIA GPU Driver Installation
-        timeout: 600
-        order: 50
-        after:
-          - storage
-
-      - name: setup-nvidia-post-reboot
-        script: zeropoint-setup-nvidia-post-reboot.sh
-        description: ZeroPoint NVIDIA GPU Post-Reboot Verification
-        timeout: 300
-        order: 60
-        after:
-          - setup-nvidia-drivers
-        conditions:
-          - "zeropoint-setup-nvidia-drivers.reboot-required"
-
-      - name: boot-complete
-        script: zeropoint-boot-complete.sh
-        description: ZeroPoint Boot Process Complete
-        timeout: 30
-        order: 70
-        after:
-          - setup-nvidia-post-reboot
+        # The only root grower: run once the root is writable and udev can
+        # process the partition-table change, and finish before local mounts.
+        after_units:
+          - systemd-remount-fs.service
+          - systemd-udevd.service
+          - systemd-udev-trigger.service
+        before_units:
+          - local-fs.target
