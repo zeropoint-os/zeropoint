@@ -1,15 +1,15 @@
-# Console
+# Console: local VGA plus the first serial port (see 99-zeropoint.cfg).
 RUN systemctl enable getty@tty1
-RUN sed -i 's/console=ttyS0[^ ]*//g' /etc/default/grub
-RUN sed -i 's/GRUB_CMDLINE_LINUX="/GRUB_CMDLINE_LINUX="console=tty0 /' /etc/default/grub
+INSTALL 644 files/etc/default/grub.d/99-zeropoint.cfg /etc/default/grub.d/99-zeropoint.cfg
 
-# Label the *image* root partition and switch root selector to LABEL
-# Only modify the root partition line in fstab (starts with PARTUUID or UUID and mounts to /)
-RUN bash -c 'ROOTDEV="$(findmnt -n -o SOURCE /)" && e2label "$ROOTDEV" root'
-RUN bash -c 'sed -i "/[[:space:]]\/[[:space:]]/s|^PARTUUID=[^[:space:]]*|LABEL=root|" /etc/fstab'
+# Address the root filesystem by UUID and drop generic-cloud mount options:
+# x-systemd.growfs (zeropoint-resize-rootfs is the only grower) and online
+# discard. finalize-image.sh later replaces the shared Debian cloud UUID with a
+# per-image one and reinstalls GRUB.
+RUN bash -c 'ROOT_UUID="$(blkid -p -s UUID -o value "$(findmnt -n -o SOURCE /)")" && awk -v u="$ROOT_UUID" "\$2 == \"/\" { \$1 = \"UUID=\" u; \$4 = \"errors=remount-ro\" } { print }" /etc/fstab > /etc/fstab.new && mv /etc/fstab.new /etc/fstab'
 
 RUN update-initramfs -u -k all
 RUN update-grub
 
-# Fix grub.cfg to use LABEL=root instead of PARTUUID (update-grub ignores GRUB_DEVICE)
-RUN bash -c 'sed -i "s|root=PARTUUID=[^ ]*|root=LABEL=root|g" /boot/grub/grub.cfg'
+# grub-mkconfig cannot see /dev/disk/by-uuid inside the build chroot, so pin root= explicitly.
+RUN bash -c 'ROOT_UUID="$(blkid -p -s UUID -o value "$(findmnt -n -o SOURCE /)")" && sed -Ei "/^[[:space:]]*linux[[:space:]]/ s#root=[^ ]+#root=UUID=${ROOT_UUID}#" /boot/grub/grub.cfg'

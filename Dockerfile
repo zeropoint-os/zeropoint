@@ -5,6 +5,7 @@ RUN bash
 RUN apt-get update && \
     apt-get install -y \
         binfmt-support \
+        dosfstools \
         exfatprogs \
         e2fsprogs \
         fdisk \

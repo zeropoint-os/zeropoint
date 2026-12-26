@@ -1,8 +1,8 @@
 [Unit]
 Description=ZeroPoint Python Agent
-After=network-online.target docker.service zeropoint-setup-storage.service
+After=network-online.target docker.service zeropoint-resize-rootfs.service
 Wants=network-online.target
-Requires=docker.service zeropoint-setup-storage.service
+Requires=docker.service
 
 [Service]
 Type=simple

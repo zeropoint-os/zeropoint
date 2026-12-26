@@ -1,0 +1,10 @@
+# Package changes on a ZeroPoint machine are made by Agent nodes. Debian's
+# automatic apt-daily download/upgrade timers would otherwise fire (with a
+# randomized delay) shortly after first boot and race the first Resolve for
+# the dpkg lock, which is slow on USB media. Mask only the timers: apt-get,
+# dpkg, update-initramfs and GRUB stay fully usable for explicit operations.
+RUN systemctl disable apt-daily.timer apt-daily-upgrade.timer
+RUN systemctl mask apt-daily.timer apt-daily-upgrade.timer
+
+# Drop any persistent-timer stamps from the build so no catch-up run is owed.
+RUN rm -f /var/lib/systemd/timers/stamp-apt-daily.timer /var/lib/systemd/timers/stamp-apt-daily-upgrade.timer

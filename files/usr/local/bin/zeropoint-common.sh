@@ -95,8 +95,9 @@ mark_done() {
 # Error handling (safe, non-recursive)
 # -----------------------------------------------------------------------------
 on_error() {
-    local line_num="$1"
+    # Capture the failing command's status before anything else overwrites $?.
     local exit_code="$?"
+    local line_num="$1"
     local cmd="${BASH_COMMAND:-unknown}"
 
     # Disable ERR trap inside handler to avoid recursion
